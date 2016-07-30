@@ -1,5 +1,37 @@
 Below you can find a description of how to reproduce results described in [D. Panteleev, A. Ushakov - Conjugacy search problems and the Andrews-Curtis conjecture](http://example.com). The actual programs used can be downloaded from https://github.com/dpantele/crag/tree/FoldedGraph/master and related branches (see below). There is a newer and better version at https://github.com/dpantele/acc, but currently it completely lacks documentatino and not all routines were reimplemented there. 
 
+# Fast track
+
+To reproduce results from the article (i.e. enumerate AC-equivalent pairs of the (xyxYXY, xxxYYYY) pair), execute the following commands. They are tested in Ubuntu Xenial, build prerequisites: `sudo apt-get install cmake g++ git`. 
+
+```
+#!/bin/bash
+
+# few parameters below
+MAX_HL=13 # maximal harvest length
+JOBS=$(grep -c ^processor /proc/cpuinfo) # number of parallel processes to use, # of cores by default
+
+# this is defaulted as it was in the article
+MAX_TL=$((2*$MAX_HL + 2))  # sanity restrictions because current version uses LEX order
+
+# checking out source
+mkdir crag-acc && cd crag-acc
+git clone https://github.com/dpantele/crag.git src
+cd src
+git checkout FoldedGraph/master
+cd ..
+
+# building
+cmake -Hsrc/ -B_build -DCMAKE_BUILD_TYPE=Release 
+cmake --build _build --target FoldedGraphAccHarvest_main_main -- -j $JOBS
+
+# running 
+time _build/FoldedGraphAccHarvest/bin/main init:xyxYXY:xxxYYYY maxhl:$MAX_HL maxtl:$MAX_TL j:$JOBS out:h$MAX_HL &
+tail -f h$MAX_HL.txt
+```
+
+When process stops, h*_proc_words.txt contains a list of words which are equivalent to the original pair. 
+
 # General information
 
 Different branches of `https://github.com/dpantele/crag/tree/FoldedGraph/BRANCH` kind contain various versions of our programs. They share common build requirements and also general build instructions. 
@@ -33,6 +65,5 @@ make
 ```
 * `bin/` subdirectory will contain some programs, `test/` will contain tests. See below for description of specific programs. 
 
-# Reproducing main results
-
-The primary executable is `bin/main`. [master branch](https://github.com/dpantele/crag/tree/FoldedGraph/master) contiains the version of andrews-curtis enumeration which performs automorphic reduction, while [the no_automorph_normalize branch](https://github.com/dpantele/crag/tree/FoldedGraph/no_automorph_normalize) does not. Otherwise they mostly share the features set. 
+# Description of branches content 
+TODO
