@@ -32,6 +32,16 @@ tail -f h$MAX_HL.txt
 
 When process stops, h*_proc_words.txt contains a list of words which are equivalent to the original pair. 
 
+To reproduce a table from the article, first run the main program for all harvest lengths from 13 to 21 (but that would take weeks, so we propose that this is done for length 13..17):
+
+```
+JOBS=$(grep -c ^processor /proc/cpuinfo)
+for HL in $(seq 10 17); do
+    TL=$((2*$HL + 2))
+    _build/FoldedGraphAccHarvest/bin/main init:xyxYXY:xxxYYYY maxhl:$HL maxtl:$TL j:$JOBS out:h$HL
+    done
+```
+
 # General information
 
 Different branches of `https://github.com/dpantele/crag/tree/FoldedGraph/BRANCH` kind contain various versions of our programs. They share common build requirements and also general build instructions. 
