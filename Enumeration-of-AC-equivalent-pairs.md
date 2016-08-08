@@ -27,12 +27,15 @@ cmake --build _build --target FoldedGraphAccHarvest_main_main -- -j $JOBS
 
 # running 
 time _build/FoldedGraphAccHarvest/bin/main init:xyxYXY:xxxYYYY maxhl:$MAX_HL maxtl:$MAX_TL j:$JOBS out:h$MAX_HL &
-tail -f h$MAX_HL.txt
+tail -f h$MAX_HL.txt # exit with Ctrl+C after time was printed
+
+# counting number of words - reproducing numbers from the table from the article
+cat h${MAX_HL}_proc_words.txt | cut -f 2- -d, | tail -n +2 | awk '{print length($0) - 3;}' | sort | uniq -c
 ```
 
 When process stops, h*_proc_words.txt contains a list of words which are equivalent to the original pair. 
 
-To reproduce a table from the article, first run the main program for all harvest lengths from 13 to 21 (but that would take weeks, so we propose that this is done for length 13..17):
+To reproduce a table from the article, first run the main program for all harvest lengths from 10 to 21 (but that would take weeks, so we propose that this is done for length 10..17):
 
 ```
 JOBS=$(grep -c ^processor /proc/cpuinfo)
